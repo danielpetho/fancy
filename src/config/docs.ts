@@ -273,6 +273,11 @@ export const docsConfig: SidebarNavItem[] = [
         href: "/docs/components/blocks/marquee-along-svg-path",
         items: [],
       },
+      {
+        title: "Glow Star Button",
+        href: "/docs/components/blocks/glow-star-button",
+        items: [],
+      },
       // {
       //   title: "Element Along SVG Path",
       //   href: "/docs/components/blocks/element-along-svg-path",

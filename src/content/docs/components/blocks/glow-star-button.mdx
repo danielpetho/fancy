@@ -1,0 +1,142 @@
+---
+title: Glow Star Button
+description: A "Star on GitHub" button with a glow-in-the-dark star that charges under the cursor and lights up when you star.
+component: true
+author: Dhruv Sharma <https://github.com/dhruxvsharma>
+---
+
+<ComponentPreview name="glow-star-button-demo" />
+
+## Installation
+
+<Tabs defaultValue="cli">
+
+<TabsList>
+  <TabsTrigger value="cli">CLI</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+<InstallTabs command="shadcn add @fancy/glow-star-button" npx />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<ComponentSource name="glow-star-button" />
+
+</TabsContent>
+</Tabs>
+
+## Understanding the component
+
+Remember the plastic stars stuck on a kid's bedroom ceiling? The button's star is one of them.
+
+1. **Charging.** The cursor is a lamp. While it's over the button, the star charges, faster the closer it is, up to `chargeRadius` pixels away.
+2. **The afterglow.** Once the cursor moves away, the charge fades the way real glow-in-the-dark plastic does. It follows second-order decay (`dI/dt = -k·I²`), so it dims quickly at first, then lingers.
+3. **Starring.** Three things happen, and nothing else: the star lights up with a small press and release, one shimmer passes across the button, and the count rolls up.
+4. **Starred.** The star stays lit and the count takes the star's colour.
+5. **Unstarring.** The star dims and the count rolls back down.
+
+The charge and the pointer light on the border run in one `useAnimationFrame` loop that writes CSS variables onto the button, and only when something changes. The colours are mixed from those in CSS, so the button doesn't re-render while it animates.
+
+### Light and dark
+
+The two themes are separate palettes. By default the button follows the `dark` class, like the rest of your Tailwind styles. Set `variant` to `"light"` or `"dark"` to pin one.
+
+The palette lives in CSS variables on `[data-glow-star]` (`--gs-phosphor`, `--gs-glow`, `--gs-ink-top`, `--gs-ink-bot`, `--gs-shimmer` and so on). Override them in your own CSS to recolour it. The star's outline is exported as `glowStarPath` if you want matching stars elsewhere.
+
+### Using it as a link
+
+The button is a toggle; it doesn't go anywhere on its own. To send people to a repository as well, open it in `onClick`:
+
+```tsx
+<GlowStarButton
+  count={stars}
+  onClick={() => window.open("https://github.com/owner/repo", "_blank", "noopener")}
+/>
+```
+
+## Accessibility
+
+- It's a real `<button>` with `aria-pressed`, so it works with the keyboard and screen readers announce whether the star is given.
+- When there's a count, the accessible name includes it, for example "Star on GitHub, 4,270 stars".
+- The star, its glow and the lit copy of the label are hidden from assistive technology.
+- With reduced motion, the star doesn't press, there's no shimmer, and the digits change with a fade instead of rolling.
+
+## Notes
+
+- The count is formatted in full (`4,270`), so it's meant for exact counts rather than `12.3k`.
+- The default glow is the yellow-green of strontium aluminate, the pigment in most glow-in-the-dark plastic.
+- The button renders its styles with a React 19 `<style>` tag, which React hoists and includes only once per page.
+
+## Props
+
+<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Prop</TableHead>
+      <TableHead>Type</TableHead>
+      <TableHead>Default</TableHead>
+      <TableHead>Description</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell>children</TableCell>
+      <TableCell>`React.ReactNode`</TableCell>
+      <TableCell>`"Star on GitHub"`</TableCell>
+      <TableCell>The label</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>count</TableCell>
+      <TableCell>`number`</TableCell>
+      <TableCell>-</TableCell>
+      <TableCell>The count before your own star. One is added while starred. Leave it out to hide the count</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>starred</TableCell>
+      <TableCell>`boolean`</TableCell>
+      <TableCell>-</TableCell>
+      <TableCell>Whether the star is given (controlled)</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>defaultStarred</TableCell>
+      <TableCell>`boolean`</TableCell>
+      <TableCell>`false`</TableCell>
+      <TableCell>Whether the star starts out given (uncontrolled)</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>onStarredChange</TableCell>
+      <TableCell>`(starred: boolean) => void`</TableCell>
+      <TableCell>-</TableCell>
+      <TableCell>Called with the new state when the button is clicked</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>variant</TableCell>
+      <TableCell>`"light" | "dark"`</TableCell>
+      <TableCell>-</TableCell>
+      <TableCell>The theme. Left out, it follows the `dark` class</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>chargeRadius</TableCell>
+      <TableCell>`number`</TableCell>
+      <TableCell>`160`</TableCell>
+      <TableCell>How far the cursor reaches as a lamp, in pixels from the centre of the star</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>onClick</TableCell>
+      <TableCell>`(event: React.MouseEvent<HTMLButtonElement>) => void`</TableCell>
+      <TableCell>-</TableCell>
+      <TableCell>Called before the star is toggled. Call `event.preventDefault()` to stop the toggle</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>className</TableCell>
+      <TableCell>`string`</TableCell>
+      <TableCell>-</TableCell>
+      <TableCell>Additional CSS classes for the button</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+
+The button also accepts the props of a `motion.button`. Its ref is the `<button>` element.
